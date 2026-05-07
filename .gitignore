@@ -77,6 +77,15 @@ data/
 *.glb
 *.gltf
 
+docs/
+images/
+*.png
+*.jpg
+*.jpeg
+
+examples/
+
+
 # Plotly / notebook exports (optional: remove if you want to commit demos)
 *.html
 

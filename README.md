@@ -11,8 +11,8 @@ Educational Python demos that show **the same 3D object** in multiple representa
 
 | Representation      | Status |
 |---------------------|--------|
-| Triangle mesh       | Planned |
-| Point cloud         | Planned |
+| Triangle mesh       | Done |
+| Point cloud         | Done |
 | Voxel occupancy     | Planned |
 | SDF (analytic / grid) | Planned |
 | Gaussian blobs      | Planned |
@@ -23,7 +23,7 @@ Educational Python demos that show **the same 3D object** in multiple representa
 - Python **3.11+** (see `requires-python` in `pyproject.toml`)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/) — install once per machine for environments and dependency management
 
-## Project setup (`uv`)
+## Project setup 
 
 This repo is a **uv project** (created with **`uv init`**). Dependencies are declared in **`pyproject.toml`** and pinned in **`uv.lock`** for reproducible installs—there is no root **`requirements.txt`**.
 
@@ -45,20 +45,34 @@ Use **`uv run`** so commands use the project environment without activating the 
 
 Implementation phases are described in **`Plan.md`**.
 
-## Quick start (after `src/examples` exists)
+## Quick start
 
-From the repository root:
+From the repository root, install dependencies and run a quick sanity check:
 
 ```bash
 uv sync
-uv run python src/examples/run_all.py --shape sphere --repr sdf --backend plotly
+uv run python -c "from threed_viz.geometry.shapes import unit_sphere_mesh; m = unit_sphere_mesh(export_path=None); print(m); print('bounds:', m.bounds)"
 ```
 
-Without activating the venv, with an explicit interpreter (Windows; on Unix use `.venv/bin/python`):
+Render an analytic sphere as an interactive Plotly HTML file (saved into `src/examples/`):
 
 ```bash
-uv run --python .venv\Scripts\python.exe python src/examples/run_all.py --shape sphere --repr sdf --backend plotly
+uv run python -c "from threed_viz.geometry.shapes import unit_sphere_mesh; from threed_viz.representations.point_cloud import mesh_to_point_cloud; from threed_viz.viz.plot_points_plotly import plot_points; pc = mesh_to_point_cloud(unit_sphere_mesh(export_path=None), 5000, noise_sigma=0.01, seed=0); plot_points(pc, title='Sphere point cloud').write_html('src/examples/sphere_points.html'); print('wrote src/examples/sphere_points.html')"
 ```
+
+Generated `.ply` meshes from `unit_sphere_mesh()` / `unit_torus_mesh()` and demo HTML files default to `src/examples/`.
+
+## Demo: Stanford Bunny mesh + sampled point cloud (Open3D)
+
+Once `uv sync` has installed the dependencies, this one-liner downloads the bunny on first run, samples 20 000 surface points, and opens an interactive Open3D window showing the wireframe mesh together with the sampled points:
+
+```bash
+uv run python -c "from threed_viz.geometry.bunny import load_stanford_bunny; from threed_viz.representations.point_cloud import mesh_to_point_cloud; from threed_viz.viz.plot_open3d import show_geometries; b = load_stanford_bunny(); pc = mesh_to_point_cloud(b, 20000, seed=0); show_geometries(b, pc, window_name='Bunny mesh + sampled points', wireframe=True)"
+```
+
+![Bunny mesh with sampled point cloud overlay](docs/images/bunny.png)
+
+The colored dots are the sampled surface points (default Z-axis colormap); the gray wireframe is the bunny mesh.
 
 ## Project layout
 
@@ -68,6 +82,8 @@ uv run --python .venv\Scripts\python.exe python src/examples/run_all.py --shape 
 ├── pyproject.toml
 ├── uv.lock
 ├── .gitignore
+├── docs/
+│   └── images/                  # screenshots used in this README
 └── src/
     ├── threed_viz/
     │   ├── geometry/
